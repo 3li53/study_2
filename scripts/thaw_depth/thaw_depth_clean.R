@@ -52,7 +52,8 @@ print(unique(thaw_depth_clean$moisture))
 thaw_depth_clean$hrs_after_incubation[thaw_depth_clean$hrs_after_incubation == "97"] <- "96"
 
 # remove hour 6, 30, 54
-
+thaw_depth_clean <- thaw_depth_clean %>%
+  filter(!hrs_after_incubation %in% c(6, 30, 54))
 
 # change back to int
 
