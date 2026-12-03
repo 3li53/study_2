@@ -1,4 +1,4 @@
-load_or_install(c("dplyr", "ggplot2", "tools", "readr", "lmerTest", "lme4" ))
+load_or_install(c("dplyr", "ggplot2", "tools", "readr", "lmerTest", "lme4", "emmeans", "patchwork" ))
 
 thaw_depth_clean = read.csv("data/clean/thaw_depth/thaw_depth_clean.csv", header = TRUE)
 
@@ -22,7 +22,46 @@ summary_thaw <- thaw_depth_clean %>%
     n_periphery = sum(!is.na(thin_periphery))
   )
 
-# Plot 
+# summary df vegetation type
+
+summary_thaw_veg <- thaw_depth_clean %>%
+  group_by(hrs_after_incubation, vegetation_type) %>%
+  summarise(
+    mean_center = mean(thin_center, na.rm = TRUE),
+    sd_center = sd(thin_center, na.rm = TRUE),
+    n_center = sum(!is.na(thin_center)),
+    mean_periphery = mean(thin_periphery, na.rm = TRUE),
+    sd_periphery = sd(thin_periphery, na.rm = TRUE),
+    n_periphery = sum(!is.na(thin_periphery))
+  )
+
+# summary df wet
+
+summary_thaw_wet <- thaw_depth_clean %>%
+  group_by(hrs_after_incubation, moisture) %>%
+  summarise(
+    mean_center = mean(thin_center, na.rm = TRUE),
+    sd_center = sd(thin_center, na.rm = TRUE),
+    n_center = sum(!is.na(thin_center)),
+    mean_periphery = mean(thin_periphery, na.rm = TRUE),
+    sd_periphery = sd(thin_periphery, na.rm = TRUE),
+    n_periphery = sum(!is.na(thin_periphery))
+  )
+
+# summary df cut
+
+summary_thaw_cut <- thaw_depth_clean %>%
+  group_by(hrs_after_incubation, cut) %>%
+  summarise(
+    mean_center = mean(thin_center, na.rm = TRUE),
+    sd_center = sd(thin_center, na.rm = TRUE),
+    n_center = sum(!is.na(thin_center)),
+    mean_periphery = mean(thin_periphery, na.rm = TRUE),
+    sd_periphery = sd(thin_periphery, na.rm = TRUE),
+    n_periphery = sum(!is.na(thin_periphery))
+  )
+
+# ---- Plot ----
 
 ggplot(summary_thaw, aes(x = hrs_after_incubation)) +
   geom_line(aes(y = -mean_center, linetype = "Center")) +
@@ -46,22 +85,9 @@ ggplot(summary_thaw, aes(x = hrs_after_incubation)) +
   ) +
   theme_bw()
 
-# summary df vegetation type
-
-summary_thaw_veg <- thaw_depth_clean %>%
-  group_by(hrs_after_incubation, vegetation_type) %>%
-  summarise(
-    mean_center = mean(thin_center, na.rm = TRUE),
-    sd_center = sd(thin_center, na.rm = TRUE),
-    n_center = sum(!is.na(thin_center)),
-    mean_periphery = mean(thin_periphery, na.rm = TRUE),
-    sd_periphery = sd(thin_periphery, na.rm = TRUE),
-    n_periphery = sum(!is.na(thin_periphery))
-  )
-
 # plot group by veg
 
-ggplot(summary_thaw_veg, aes(x = hrs_after_incubation, group = vegetation_type)) +
+p_veg_c <- ggplot(summary_thaw_veg, aes(x = hrs_after_incubation, group = vegetation_type)) +
   geom_line(aes(y = -mean_center, linetype = vegetation_type)) +
   geom_point(aes(y = -mean_center)) +
   geom_errorbar(
@@ -71,7 +97,7 @@ ggplot(summary_thaw_veg, aes(x = hrs_after_incubation, group = vegetation_type))
   ) +
   theme_bw()
 
-ggplot(summary_thaw_veg, aes(x = hrs_after_incubation, group = vegetation_type)) +
+p_veg_p <- ggplot(summary_thaw_veg, aes(x = hrs_after_incubation, group = vegetation_type)) +
   geom_line(aes(y = -mean_periphery, linetype = vegetation_type)) +
   geom_point(aes(y = -mean_periphery)) +
   geom_errorbar(
@@ -81,32 +107,9 @@ ggplot(summary_thaw_veg, aes(x = hrs_after_incubation, group = vegetation_type))
   ) +
   theme_bw()
 
-# mixed effects model veg
-
-mod_veg <- lmer(
-  thin_center ~ factor(hrs_after_incubation) * vegetation_type +
-    (1 | pipe_nr),
-  data = thaw_depth_clean
-)
-
-anova(mod_veg)
-
-# summary df wet
-
-summary_thaw_wet <- thaw_depth_clean %>%
-  group_by(hrs_after_incubation, moisture) %>%
-  summarise(
-    mean_center = mean(thin_center, na.rm = TRUE),
-    sd_center = sd(thin_center, na.rm = TRUE),
-    n_center = sum(!is.na(thin_center)),
-    mean_periphery = mean(thin_periphery, na.rm = TRUE),
-    sd_periphery = sd(thin_periphery, na.rm = TRUE),
-    n_periphery = sum(!is.na(thin_periphery))
-  )
-
 # plot group by wet
 
-ggplot(summary_thaw_wet, aes(x = hrs_after_incubation, group = moisture)) +
+p_wet_c <- ggplot(summary_thaw_wet, aes(x = hrs_after_incubation, group = moisture)) +
   geom_line(aes(y = -mean_center, linetype = moisture)) +
   geom_point(aes(y = -mean_center)) +
   geom_errorbar(
@@ -116,7 +119,7 @@ ggplot(summary_thaw_wet, aes(x = hrs_after_incubation, group = moisture)) +
   ) +
   theme_bw()
 
-ggplot(summary_thaw_wet, aes(x = hrs_after_incubation, group = moisture)) +
+p_wet_p <- ggplot(summary_thaw_wet, aes(x = hrs_after_incubation, group = moisture)) +
   geom_line(aes(y = -mean_periphery, linetype = moisture)) +
   geom_point(aes(y = -mean_periphery)) +
   geom_errorbar(
@@ -126,32 +129,9 @@ ggplot(summary_thaw_wet, aes(x = hrs_after_incubation, group = moisture)) +
   ) +
   theme_bw()
 
-# mixed effects model wet
-
-mod_wet <- lmer(
-  thin_center ~ factor(hrs_after_incubation) * moisture +
-    (1 | pipe_nr),
-  data = thaw_depth_clean
-)
-
-anova(mod_wet)
-
-# summary df cut
-
-summary_thaw_cut <- thaw_depth_clean %>%
-  group_by(hrs_after_incubation, cut) %>%
-  summarise(
-    mean_center = mean(thin_center, na.rm = TRUE),
-    sd_center = sd(thin_center, na.rm = TRUE),
-    n_center = sum(!is.na(thin_center)),
-    mean_periphery = mean(thin_periphery, na.rm = TRUE),
-    sd_periphery = sd(thin_periphery, na.rm = TRUE),
-    n_periphery = sum(!is.na(thin_periphery))
-  )
-
 # plot group by wet
 
-ggplot(summary_thaw_cut, aes(x = hrs_after_incubation, group = cut)) +
+p_cut_c <- ggplot(summary_thaw_cut, aes(x = hrs_after_incubation, group = cut)) +
   geom_line(aes(y = -mean_center, linetype = cut)) +
   geom_point(aes(y = -mean_center)) +
   geom_errorbar(
@@ -161,7 +141,7 @@ ggplot(summary_thaw_cut, aes(x = hrs_after_incubation, group = cut)) +
   ) +
   theme_bw()
 
-ggplot(summary_thaw_cut, aes(x = hrs_after_incubation, group = cut)) +
+p_cut_p <- ggplot(summary_thaw_cut, aes(x = hrs_after_incubation, group = cut)) +
   geom_line(aes(y = -mean_periphery, linetype = cut)) +
   geom_point(aes(y = -mean_periphery)) +
   geom_errorbar(
@@ -171,13 +151,54 @@ ggplot(summary_thaw_cut, aes(x = hrs_after_incubation, group = cut)) +
   ) +
   theme_bw()
 
+(p_veg_c + p_veg_p) /
+(p_wet_c + p_wet_p) /
+(p_cut_c + p_cut_p)
+
+# ------ mixed effects model veg -------
+
+mod_veg_c <- lmer(
+  thin_center ~ factor(hrs_after_incubation) * vegetation_type +
+    (1 | pipe_nr),
+  data = thaw_depth_clean
+)
+anova(mod_veg_c)
+
+mod_veg_p <- lmer(
+  thin_periphery ~ factor(hrs_after_incubation) * vegetation_type +
+    (1 | pipe_nr),
+  data = thaw_depth_clean
+)
+anova(mod_veg_p)
+
+# mixed effects model wet
+
+mod_wet_c <- lmer(
+  thin_center ~ factor(hrs_after_incubation) * moisture +
+    (1 | pipe_nr),
+  data = thaw_depth_clean
+)
+anova(mod_wet_c)
+
+mod_wet_p <- lmer(
+  thin_periphery ~ factor(hrs_after_incubation) * moisture +
+    (1 | pipe_nr),
+  data = thaw_depth_clean
+)
+anova(mod_wet_p)
+
 # mixed effects model cut
 
-mod_cut <- lmer(
+mod_cut_c <- lmer(
   thin_center ~ factor(hrs_after_incubation) * cut +
     (1 | pipe_nr),
   data = thaw_depth_clean
 )
+anova(mod_cut_c)
 
-anova(mod_cut)
-0
+mod_cut_p <- lmer(
+  thin_periphery ~ factor(hrs_after_incubation) * cut +
+    (1 | pipe_nr),
+  data = thaw_depth_clean
+)
+anova(mod_cut_p)
