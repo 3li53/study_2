@@ -12,7 +12,7 @@ ggplot(thaw_depth_clean, aes(x = hrs_after_incubation, y = thaw_average)) +
   geom_point()
 
 # summary df all
-
+#group only by time
 summary_thaw <- thaw_depth_clean %>%
   group_by(hrs_after_incubation) %>%
   summarise(
@@ -29,6 +29,7 @@ summary_thaw <- thaw_depth_clean %>%
     n_average = sum(!is.na(thaw_average))
   )
 
+# fully factorial summary
 summary_thaw_all <- thaw_depth_clean %>%
   group_by(hrs_after_incubation, vegetation_type, cut, moisture) %>%
   summarise(
@@ -171,7 +172,7 @@ ggplot(summary_thaw_all,
   ) +
   labs(
     x = "Hours after incubation",
-    y = "Mean thaw depth"
+    y = "Mean center thaw depth"
   ) +
   scale_linetype_discrete(name = "Vegetation type",
                           labels = c(B = "Bryophyte", S = "Salix")) +
@@ -201,7 +202,7 @@ ggplot(summary_thaw_all,
   ) +
   labs(
     x = "Hours after incubation",
-    y = "Mean thaw depth"
+    y = "Mean peripheral thaw depth"
   ) +
   scale_linetype_discrete(name = "Vegetation type",
                           labels = c(B = "Bryophyte", S = "Salix")) +
