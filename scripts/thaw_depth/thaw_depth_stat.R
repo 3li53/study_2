@@ -118,7 +118,7 @@ ggplot(summary_thaw, aes(x = hrs_after_incubation)) +
   ) +
   theme_bw(base_size = 20)
 
-# plot all colour by vegetation, facet by cut and wet
+# plot all factor AVERAGE thaw. colour by vegetation, facet by cut and wet
 
 ggplot(summary_thaw_all,
        aes(x = hrs_after_incubation,
@@ -143,6 +143,68 @@ ggplot(summary_thaw_all,
     x = "Hours after incubation",
     y = "Mean thaw depth"
   ) +
+  scale_linetype_discrete(name = "Vegetation type",
+                          labels = c(B = "Bryophyte", S = "Salix")) +
+  theme_bw(base_size = 18) +
+  theme(legend.position = "inside", legend.position.inside = c(0.12, 0.12))
+
+# plot all factor CENTER thaw. colour by vegetation, facet by cut and wet
+
+ggplot(summary_thaw_all,
+       aes(x = hrs_after_incubation,
+           y = -mean_center,
+           linetype = vegetation_type,
+           group = vegetation_type)) +
+  geom_line(size = 1) +
+  geom_point(size = 3) +
+  geom_errorbar(
+    aes(ymin = -mean_center - se_center,
+        ymax = -mean_center + se_center),
+    width = 1
+  ) +
+  facet_grid(cut ~ moisture,
+             labeller = labeller(
+               moisture = c(D = "Dry treatment",
+                            W = "Wet treatment"),
+               cut = c(C = "Cut  treatment",
+                       U = "Uncut  treatment"))
+  ) +
+  labs(
+    x = "Hours after incubation",
+    y = "Mean thaw depth"
+  ) +
+  scale_linetype_discrete(name = "Vegetation type",
+                          labels = c(B = "Bryophyte", S = "Salix")) +
+  theme_bw(base_size = 18) +
+  theme(legend.position = "inside", legend.position.inside = c(0.12, 0.12))
+
+# plot all factor PERIPHERY thaw. colour by vegetation, facet by cut and wet
+
+ggplot(summary_thaw_all,
+       aes(x = hrs_after_incubation,
+           y = -mean_periphery,
+           linetype = vegetation_type,
+           group = vegetation_type)) +
+  geom_line(size = 1) +
+  geom_point(size = 3) +
+  geom_errorbar(
+    aes(ymin = -mean_periphery - se_periphery,
+        ymax = -mean_periphery + se_periphery),
+    width = 1
+  ) +
+  facet_grid(cut ~ moisture,
+             labeller = labeller(
+               moisture = c(D = "Dry treatment",
+                            W = "Wet treatment"),
+               cut = c(C = "Cut  treatment",
+                       U = "Uncut  treatment"))
+  ) +
+  labs(
+    x = "Hours after incubation",
+    y = "Mean thaw depth"
+  ) +
+  scale_linetype_discrete(name = "Vegetation type",
+                          labels = c(B = "Bryophyte", S = "Salix")) +
   theme_bw(base_size = 18) +
   theme(legend.position = "inside", legend.position.inside = c(0.12, 0.12))
 
