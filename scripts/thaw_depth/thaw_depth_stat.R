@@ -29,6 +29,23 @@ summary_thaw <- thaw_depth_clean %>%
     n_average = sum(!is.na(thaw_average))
   )
 
+summary_thaw_all <- thaw_depth_clean %>%
+  group_by(hrs_after_incubation, vegetation_type, cut, moisture) %>%
+  summarise(
+    mean_center = mean(thin_center, na.rm = TRUE),
+    se_center = sd(thin_center)/ sqrt(length(thin_center)),
+    n_center = sum(!is.na(thin_center)),
+    
+    mean_periphery = mean(thin_periphery, na.rm = TRUE),
+    se_periphery = sd(thin_periphery)/ sqrt(length(thin_periphery)),
+    n_periphery = sum(!is.na(thin_periphery)),
+    
+    mean_average = mean(thaw_average, na.rm = TRUE),
+    se_average = sd(thaw_average)/ sqrt(length(thaw_average)),
+    n_average = sum(!is.na(thaw_average))
+  )
+
+'''
 # summary df vegetation type
 
 summary_thaw_veg <- thaw_depth_clean %>%
@@ -67,6 +84,8 @@ summary_thaw_cut <- thaw_depth_clean %>%
     sd_periphery = sd(thin_periphery, na.rm = TRUE),
     n_periphery = sum(!is.na(thin_periphery))
   )
+  
+  '''
 
 # ---- Plot ----
 
@@ -99,6 +118,36 @@ ggplot(summary_thaw, aes(x = hrs_after_incubation)) +
   ) +
   theme_bw(base_size = 20)
 
+# plot all colour by vegetation, facet by cut and wet
+
+ggplot(summary_thaw_all,
+       aes(x = hrs_after_incubation,
+           y = -mean_average,
+           linetype = vegetation_type,
+           group = vegetation_type)) +
+  geom_line(size = 1) +
+  geom_point(size = 3) +
+  geom_errorbar(
+    aes(ymin = -mean_average - se_average,
+        ymax = -mean_average + se_average),
+    width = 1
+  ) +
+  facet_grid(cut ~ moisture,
+             labeller = labeller(
+               moisture = c(D = "Dry treatment",
+                            W = "Wet treatment"),
+               cut = c(C = "Cut  treatment",
+                       U = "Uncut  treatment"))
+             ) +
+  labs(
+    x = "Hours after incubation",
+    y = "Mean thaw depth"
+  ) +
+  theme_bw(base_size = 18) +
+  theme(legend.position = "inside", legend.position.inside = c(0.12, 0.12))
+
+
+'''
 # plot group by veg
 
 p_veg_c <- ggplot(summary_thaw_veg, aes(x = hrs_after_incubation, group = vegetation_type)) +
@@ -168,6 +217,7 @@ p_cut_p <- ggplot(summary_thaw_cut, aes(x = hrs_after_incubation, group = cut)) 
 (p_veg_c + p_veg_p) /
 (p_wet_c + p_wet_p) /
 (p_cut_c + p_cut_p)
+'''
 
 # ------ mixed effects model all factors -------
 
@@ -222,7 +272,7 @@ lin_mod_all <- lmer( # periphery
 summary(lin_mod_all)
 anova(lin_mod_all)
 
-
+'''
 # ---- mixed effects veg ----
 
 
@@ -271,3 +321,4 @@ mod_cut_p <- lmer(
   data = thaw_depth_clean
 )
 anova(mod_cut_p)
+'''
