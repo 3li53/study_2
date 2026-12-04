@@ -105,6 +105,8 @@ thaw_depth_clean$thin_periphery[missing_periphery] <-
   predict(model_periphery, newdata = thaw_depth_clean[missing_periphery, ])
 
 thaw_depth_clean <- thaw_depth_clean %>% 
-  select(-c(thaw_depth_cm, thaw_depth_center, thaw_depth_periphery, thick))
+  select(-c(thaw_depth_cm, thaw_depth_center, thaw_depth_periphery, thick)) # remove unwanted columns
+
+thaw_depth_clean$thaw_average <- (thaw_depth_clean$thin_center + thaw_depth_clean$thin_periphery) / 2
 
 write.csv(thaw_depth_clean, "data/clean/thaw_depth/thaw_depth_clean.csv", row.names = FALSE)
