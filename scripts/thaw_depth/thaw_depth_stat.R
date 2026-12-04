@@ -83,7 +83,9 @@ ggplot(summary_thaw_all,
        aes(x = hrs_after_incubation,
            y = -mean_average,
            linetype = vegetation_type,
-           group = vegetation_type)) +
+           colour = moisture,
+           group = interaction(vegetation_type, moisture)
+           )) +
   geom_line(size = 1) +
   geom_point(size = 3) +
   geom_errorbar(
@@ -91,81 +93,25 @@ ggplot(summary_thaw_all,
         ymax = -mean_average + se_average),
     width = 1
   ) +
-  facet_grid(cut ~ moisture,
+  facet_grid(~ cut,
              labeller = labeller(
-               moisture = c(D = "Dry treatment",
-                            W = "Wet treatment"),
-               cut = c(C = "Cut  treatment",
-                       U = "Uncut  treatment"))
+               cut = c(C = "Cut treatment",
+                       U = "Uncut treatment"))
              ) +
+  scale_colour_manual(
+    name = "Wet treatment",
+    values = c(W = "deepskyblue1", D = "black"),
+    labels = c(W = "Wet", D = "Dry")
+    ) +
+  scale_linetype_discrete(name = "Vegetation type",
+                          labels = c(B = "Bryophyte", S = "Salix")) +
   labs(
     x = "Hours after incubation",
     y = "Mean thaw depth"
   ) +
-  scale_linetype_discrete(name = "Vegetation type",
-                          labels = c(B = "Bryophyte", S = "Salix")) +
-  theme_bw(base_size = 18) +
-  theme(legend.position = "inside", legend.position.inside = c(0.12, 0.12))
+  theme_bw(base_size = 22) +
+  theme(legend.position = "inside", legend.position.inside = c(0.62, 0.26))
 
-# plot all factor CENTER thaw. colour by vegetation, facet by cut and wet
-
-ggplot(summary_thaw_all,
-       aes(x = hrs_after_incubation,
-           y = -mean_center,
-           linetype = vegetation_type,
-           group = vegetation_type)) +
-  geom_line(size = 1) +
-  geom_point(size = 3) +
-  geom_errorbar(
-    aes(ymin = -mean_center - se_center,
-        ymax = -mean_center + se_center),
-    width = 1
-  ) +
-  facet_grid(cut ~ moisture,
-             labeller = labeller(
-               moisture = c(D = "Dry treatment",
-                            W = "Wet treatment"),
-               cut = c(C = "Cut  treatment",
-                       U = "Uncut  treatment"))
-  ) +
-  labs(
-    x = "Hours after incubation",
-    y = "Mean center thaw depth"
-  ) +
-  scale_linetype_discrete(name = "Vegetation type",
-                          labels = c(B = "Bryophyte", S = "Salix")) +
-  theme_bw(base_size = 18) +
-  theme(legend.position = "inside", legend.position.inside = c(0.12, 0.12))
-
-# plot all factor PERIPHERY thaw. colour by vegetation, facet by cut and wet
-
-ggplot(summary_thaw_all,
-       aes(x = hrs_after_incubation,
-           y = -mean_periphery,
-           linetype = vegetation_type,
-           group = vegetation_type)) +
-  geom_line(size = 1) +
-  geom_point(size = 3) +
-  geom_errorbar(
-    aes(ymin = -mean_periphery - se_periphery,
-        ymax = -mean_periphery + se_periphery),
-    width = 1
-  ) +
-  facet_grid(cut ~ moisture,
-             labeller = labeller(
-               moisture = c(D = "Dry treatment",
-                            W = "Wet treatment"),
-               cut = c(C = "Cut  treatment",
-                       U = "Uncut  treatment"))
-  ) +
-  labs(
-    x = "Hours after incubation",
-    y = "Mean peripheral thaw depth"
-  ) +
-  scale_linetype_discrete(name = "Vegetation type",
-                          labels = c(B = "Bryophyte", S = "Salix")) +
-  theme_bw(base_size = 18) +
-  theme(legend.position = "inside", legend.position.inside = c(0.12, 0.12))
 
 # model average
 
@@ -177,11 +123,30 @@ lin_mod_all <- lmer( # average thaw
 summary(lin_mod_all)
 anova(lin_mod_all)
 
+# suggestions?????
+emmeans(lin_mod_all, ~ moisture)
+emmeans(lin_mod_all, pairwise ~ moisture)
+contrast(
+  emmeans(lin_mod_all, ~ moisture),
+  method = "pairwise"
+)
+plot(emmeans(lin_mod_all, ~ moisture))
+emmip(lin_mod_all, moisture ~ vegetation_type)
+emmeans(lin_mod_all, ~ moisture)
+pairs(emmeans(lin_mod_all, ~ moisture))
 
-
+'''
 # model center
 
-lin_mod_all <- lmer( # average thaw
+lin_mod_all <- lmer( # complex average thaw. keep this just to not forget that the full model is significant.
+  thin_center ~ as.numeric(hrs_after_incubation) * vegetation_type * moisture * cut +
+    (1 | pipe_nr),
+  data = thaw_depth_clean
+)
+summary(lin_mod_all)
+anova(lin_mod_all)
+
+lin_mod_all <- lmer(
   thin_center ~ as.numeric(hrs_after_incubation) + vegetation_type * moisture * cut +
     (1 | pipe_nr),
   data = thaw_depth_clean
@@ -191,10 +156,11 @@ anova(lin_mod_all)
 
 
 # model periphery
-lin_mod_all <- lmer( # average thaw
+lin_mod_all <- lmer( 
   thin_periphery ~ as.numeric(hrs_after_incubation) + vegetation_type * moisture * cut +
     (1 | pipe_nr),
   data = thaw_depth_clean
 )
 summary(lin_mod_all)
 anova(lin_mod_all)
+'''
