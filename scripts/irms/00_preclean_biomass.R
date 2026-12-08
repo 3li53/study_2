@@ -53,7 +53,7 @@ root_biomass <- root_biomass_raw %>%
   ) %>% 
   select(-matches("fresh|dry|bag")) # drop fresh, dry and bag weights
 
-write_csv(root_biomass, "./data/raw/biomass/roots.csv")  # save cleaned dataset
+write.csv(root_biomass, "./data/raw/biomass/roots.csv")  # save cleaned dataset
 
 
 ### ---- vegetation ----
@@ -91,7 +91,7 @@ aboveground_biomass <- aboveground_biomass_raw %>%
   )
 
 library(readr)
-write_csv(aboveground_biomass, "./data/raw/biomass/vegetation.csv")
+write.csv(aboveground_biomass, "./data/raw/biomass/vegetation.csv")
 
 # remove from global environment to declutter
 rm(new_names, h_frac, h_pos, h_var)
