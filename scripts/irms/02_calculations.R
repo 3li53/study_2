@@ -10,6 +10,7 @@ soil_clean       <- read.csv("./data/clean/irms/soil.csv", header = TRUE)
 vegetation_clean <- read.csv("./data/clean/irms/vegetation.csv")
 biomass_roots_clean      <- read.csv("./data/clean/irms/biomass_roots.csv", header = TRUE)     # import biomass data
 biomass_vegetation_clean <- read.csv("./data/clean/irms/biomass_vegetation.csv", header = TRUE)
+
 dfs <- list(  # make a df list
   extracts   = extracts_clean,
   roots      = roots_clean,

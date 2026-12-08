@@ -6,7 +6,7 @@ library(writexl)
 
 # ---------------------- IMPORT ------------------------------------------------
 
-irms_raw <- read.csv("./data_files/IRMS/IRMS_above_ground_raw.csv", header = TRUE)
+irms_raw <- read.csv("./data/raw/irms/vegetation/irms_vegetation_raw.csv", header = TRUE)
 glimpse(irms_raw)
 
 # ---------------------- CLEANUP -----------------------------------------------
@@ -288,8 +288,8 @@ aboveground <- aboveground %>%
 
 #------------------------- % RECOVERY ------------------------------------------
 
-added_15N_mg_m2 <- 88   # <-- put your TRUE added 15N here
-added_13C_mg_m2 <- 152.5   # <-- put your TRUE added 13C here
+added_15N_mg_m2 <- 88   # <-- put TRUE added 15N here
+added_13C_mg_m2 <- 152.5   # <-- put TRUE added 13C here
 
 aboveground <- aboveground %>%
   mutate(
