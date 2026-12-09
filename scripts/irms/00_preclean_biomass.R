@@ -64,7 +64,7 @@ aboveground_biomass_raw <- read.csv(
   skip = 1                                           # skip extra header/description row
 )
 
-aboveground_biomass_raw <- aboveground_biomass_raw %>%
+aboveground_biomass <- aboveground_biomass_raw %>%
   filter(!is.na(run)) %>%                            # remove rows without run identifier
   mutate(
     run = as.character(run),                         # ensure run is treated as categorical
@@ -73,7 +73,7 @@ aboveground_biomass_raw <- aboveground_biomass_raw %>%
     wet_treat = as.character(wet_treat)              # ensure moisture treatment is character
   )
 
-aboveground_biomass <- aboveground_biomass_raw %>%
+aboveground_biomass <- aboveground_biomass %>%
   mutate(
     veg = veg_type,                                  # create shorthand variable for vegetation type
     cut = cut_treat,                                 # create shorthand variable for cutting treatment
@@ -85,7 +85,7 @@ aboveground_biomass <- aboveground_biomass_raw %>%
   ) %>%
   select(
     pipe.nr, run, veg, cut, wet, treatment, beriget,    # retain identifiers and treatment variables
-    aboveground_weight_tot_g, weight_sorted_excl_bag_g, # retain processed biomass metrics
+    fresh_g, aboveground_weight_tot_g, weight_sorted_excl_bag_g, # retain processed biomass metrics
     equ_weight, graminoid_weight, bryophyte_weight,     # retain functional group weights
     lichen_weight, stem_weight, leaves_weight, vascular_weight_g  # retain additional component weights
   )

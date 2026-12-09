@@ -1,5 +1,5 @@
 ###########################################################
-# IRMS ROOTS PIPELINE — PROCESSING SCRIPT
+# IRMS aboveground PIPELINE — PROCESSING SCRIPT
 
 library(tidyverse)
 library(writexl)

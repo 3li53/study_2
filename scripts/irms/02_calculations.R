@@ -1,7 +1,7 @@
 #### ---- 02 calculations for irms and biomass data ----
 
 #### ---- 00 packages ----
-load_or_install(c("tidyverse"))
+load_or_install(c("tidyverse", "dplyr"))
 
 ### ---- 01 import data ----
 extracts_clean   <- read.csv("./data/clean/irms/extracts.csv", header = TRUE) # import irms output data
@@ -59,7 +59,18 @@ dfs$vegetation <- vegetation_korr # transfer the corrected dataframe into the da
 
 ## biomass
 
+# biomass needs to be calculated into g m^2 
+
+biomass_vegetation_clean <- biomass_vegetation_clean %>%
+  mutate(
+    pipe_area_m2 = pi * (biomass_vegetation_clean$pipe_diameter / 2)^2 / 10000   # pipe in m2
+  )
+
+biomass_vegetation_g_m2 <- biomass_vegetation_clean %>% 
+  
+  
 # biomass data needs to be made ready for pools calculations. 
+
 
 
 

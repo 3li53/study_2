@@ -199,7 +199,6 @@ p_extracts <- ggplot(subset(dfs$extracts, beriget == "FALSE"), # subset to only 
 ggplotly(p_extracts) # plot using plotly for an interactive plot
 dfs$extracts <- dfs$extracts[dfs$extracts$d13ckorr >= -31, ] # remove one obvious outlier?
 
-### ---- 03 quality control checks ----
 
 ### ---- 04 export clean ----
 
