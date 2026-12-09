@@ -20,7 +20,7 @@ dfs <- list(  # make a df list
   biomass_vegetation = biomass_vegetation_clean
 )
 
-### ---- corrections ----
+### ---- isotope corrections ----
 # excel corrections are needed to correct for natural abundance means of group variables
 
 ## root group variables = diameter. there are two groups: fine and coarse.
@@ -57,9 +57,9 @@ dfs$vegetation <- vegetation_korr # transfer the corrected dataframe into the da
 
 # now the data for roots and vegetation are corrected according to the natural abundance values of distinct groups.
 
-## biomass
+### aboveground biomass corrections -----
 
-# biomass needs to be calculated into g m^2 
+# biomass needs to be calculated into total values and then into g m^2 
 
 biomass_vegetation_clean <- biomass_vegetation_clean %>%
   mutate(
@@ -67,8 +67,11 @@ biomass_vegetation_clean <- biomass_vegetation_clean %>%
   )
 
 biomass_vegetation_g_m2 <- biomass_vegetation_clean %>% 
-  
-  
+  mutate(
+    
+  )
+
+
 # biomass data needs to be made ready for pools calculations. 
 
 

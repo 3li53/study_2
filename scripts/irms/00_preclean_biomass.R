@@ -82,6 +82,13 @@ aboveground_biomass <- aboveground_biomass %>%
     treatment = paste0(veg, cut, wet),               # combined treatment identifier
     aboveground_weight_tot_g = aboveground_weight_tot_g - bag_g,  # subtract bag weight from total
     weight_sorted_excl_bag_g = weight_sorted_excl.bag_g,          # rename sorted weight variable
+    vascular_weight_g = vascular_weight_g - vas_bag_g,
+    graminoid_g = graminoid_weight - grami_bag,
+    bryophyte_g = bryophyte_weight - bryo_bag,
+    dirt_g = dirt_weight - dirt_bag,
+    litter_g = litter_weight - litter_bag,
+    dry_poop  = dry_poop - poop_bag                                             
+    
   ) %>%
   select(
     pipe.nr, run, veg, cut, wet, treatment, beriget,    # retain identifiers and treatment variables
