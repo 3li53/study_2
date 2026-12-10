@@ -70,7 +70,13 @@ aboveground_biomass <- aboveground_biomass_raw %>%
     run = as.character(run),                         # ensure run is treated as categorical
     veg_type = as.character(veg_type),               # ensure vegetation type is character
     cut_treat = as.character(cut_treat),             # ensure cutting treatment is character
-    wet_treat = as.character(wet_treat)              # ensure moisture treatment is character
+    wet_treat = as.character(wet_treat),              # ensure moisture treatment is character
+    
+    grami_bag = as.numeric(grami_bag),
+    dirt_bag  = as.numeric(dirt_bag),
+    dirt_weight = as.numeric(dirt_weight),
+    poop_bag = as.numeric(poop_bag),
+    dry_poop = as.numeric(dry_poop)               
   )
 
 aboveground_biomass <- aboveground_biomass %>%
@@ -80,21 +86,51 @@ aboveground_biomass <- aboveground_biomass %>%
     wet = wet_treat,                                 # create shorthand variable for moisture treatment
     beriget = !(run == "1" | cut == "C"),            # logical flag for unlabelled (not run 1 or cut C)
     treatment = paste0(veg, cut, wet),               # combined treatment identifier
+    
     aboveground_weight_tot_g = aboveground_weight_tot_g - bag_g,  # subtract bag weight from total
+    vascular_weight_g        = vascular_weight_g        - vas_bag_g,
+    graminoid_weight         = graminoid_weight         - grami_bag,
+    bryophyte_weight         = bryophyte_weight         - bryo_bag,
+    dirt_weight              = dirt_weight              - dirt_bag,
+    litter_weight            = litter_weight            - litter_bag,
+    dry_poop                 = dry_poop                 - poop_bag,
+    unidentified_weight      = unidentified_weight      - unid_bag,
+    
+    upscale_vascular = vascular_weight_g / weight_sorted_excl.bag_g, # scale sorted variables
+    vascular_g = upscale_vascular * aboveground_weight_tot_g,
+    
+    equi_g = vascular_weight_g * (weight_sorted_excl.bag_g / vascular_weight_g) * (equ_weight / vascular_weight_g),
+    
+    stem_g = vascular_weight_g * (weight_sorted_excl.bag_g / vascular_weight_g) * (stem_weight / vascular_weight_g),
+    
+    leaf_g = vascular_weight_g * (weight_sorted_excl.bag_g / vascular_weight_g) * (leaves_weight / vascular_weight_g),
+    
+    upscale_grami = graminoid_weight / weight_sorted_excl.bag_g,
+    graminoid_g = upscale_grami * aboveground_weight_tot_g,
+    
+    upscale_bryo = bryophyte_weight / weight_sorted_excl.bag_g,
+    bryophyte_g = upscale_bryo * aboveground_weight_tot_g,
+    
+    bryophyte_g = (bryophyte_weight + lichen_weight) * (weight_sorted_excl.bag_g / (bryophyte_weight + lichen_weight)) * (bryophyte_weight / (bryophyte_weight + lichen_weight)),
+    
+    lichen_g = (bryophyte_weight + lichen_weight) * (weight_sorted_excl.bag_g / (bryophyte_weight + lichen_weight)) * (lichen_weight / (bryophyte_weight + lichen_weight)),
+    
+    upscale_dirt = dirt_weight / weight_sorted_excl.bag_g,
+    dirt_g = upscale_dirt * aboveground_weight_tot_g,
+    
+    upscale_litter = litter_weight / weight_sorted_excl.bag_g,
+    litter_g = upscale_litter * aboveground_weight_tot_g,
+    
     weight_sorted_excl_bag_g = weight_sorted_excl.bag_g,          # rename sorted weight variable
-    vascular_weight_g = vascular_weight_g - vas_bag_g,
-    graminoid_g = graminoid_weight - grami_bag,
-    bryophyte_g = bryophyte_weight - bryo_bag,
-    dirt_g = dirt_weight - dirt_bag,
-    litter_g = litter_weight - litter_bag,
-    dry_poop  = dry_poop - poop_bag                                             
     
   ) %>%
-  select(
-    pipe.nr, run, veg, cut, wet, treatment, beriget,    # retain identifiers and treatment variables
-    fresh_g, aboveground_weight_tot_g, weight_sorted_excl_bag_g, # retain processed biomass metrics
-    equ_weight, graminoid_weight, bryophyte_weight,     # retain functional group weights
-    lichen_weight, stem_weight, leaves_weight, vascular_weight_g  # retain additional component weights
+  select(   # retain only wanted columns listed below
+    pipe.nr, run, veg, cut, wet, treatment, beriget,    
+    fresh_g, aboveground_weight_tot_g, weight_sorted_excl_bag_g, vascular_weight_g,
+    equi_g, equ_weight, stem_g, stem_weight, leaf_g, leaves_weight, 
+    graminoid_weight, bryophyte_weight, bryophyte_g, lichen_g, lichen_weight,
+    dirt_g, dirt_weight, litter_g, litter_weight, 
+    dry_poop, unidentified_weight
   )
 
 library(readr)
