@@ -96,6 +96,7 @@ aboveground_biomass <- aboveground_biomass %>%
     dry_poop                 = dry_poop                 - poop_bag,
     unidentified_weight      = unidentified_weight      - unid_bag,
     
+    vascular_weight_g = equ_weight + stem_weight + leaves_weight + rest_weight, # correct the weight of vascular
     upscale_vascular = vascular_weight_g / weight_sorted_excl.bag_g, # scale sorted variables
     vascular_g = upscale_vascular * aboveground_weight_tot_g,
     
