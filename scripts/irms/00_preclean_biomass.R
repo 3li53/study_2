@@ -76,8 +76,15 @@ aboveground_biomass <- aboveground_biomass_raw %>%
     dirt_bag  = as.numeric(dirt_bag),
     dirt_weight = as.numeric(dirt_weight),
     poop_bag = as.numeric(poop_bag),
-    dry_poop = as.numeric(dry_poop)               
+    dry_poop = as.numeric(dry_poop),
+    pipe_nr = pipe.nr
   )
+
+# copy pipe_diameter col to vegetation biomass
+
+aboveground_biomass <- aboveground_biomass %>%
+  left_join(biomass_roots_clean %>% select(pipe_nr, pipe_diameter), by = "pipe_nr")
+
 
 aboveground_biomass <- aboveground_biomass %>%
   mutate(
@@ -97,8 +104,7 @@ aboveground_biomass <- aboveground_biomass %>%
     unidentified_weight      = unidentified_weight      - unid_bag,
     
     vascular_weight_g = equ_weight + stem_weight + leaves_weight + rest_weight, # correct the weight of vascular
-    upscale_vascular = vascular_weight_g / weight_sorted_excl.bag_g, # scale sorted variables
-    vascular_g = upscale_vascular * aboveground_weight_tot_g,
+    vascular_g = (vascular_weight_g / weight_sorted_excl.bag_g) * aboveground_weight_tot_g,
     
     equi_g = vascular_weight_g * (weight_sorted_excl.bag_g / vascular_weight_g) * (equ_weight / vascular_weight_g),
     
@@ -106,27 +112,23 @@ aboveground_biomass <- aboveground_biomass %>%
     
     leaf_g = vascular_weight_g * (weight_sorted_excl.bag_g / vascular_weight_g) * (leaves_weight / vascular_weight_g),
     
-    upscale_grami = graminoid_weight / weight_sorted_excl.bag_g,
-    graminoid_g = upscale_grami * aboveground_weight_tot_g,
+    graminoid_g = (graminoid_weight / weight_sorted_excl.bag_g) * aboveground_weight_tot_g,
     
-    upscale_bryo = bryophyte_weight / weight_sorted_excl.bag_g,
-    bryophyte_g = upscale_bryo * aboveground_weight_tot_g,
+    bryophyte_g = (bryophyte_weight / weight_sorted_excl.bag_g) * aboveground_weight_tot_g,
     
-    bryophyte_g = (bryophyte_weight + lichen_weight) * (weight_sorted_excl.bag_g / (bryophyte_weight + lichen_weight)) * (bryophyte_weight / (bryophyte_weight + lichen_weight)),
+    bryophyte_g = (bryophyte_weight + lichen_weight) * (weight_sorted_excl.bag_g / (bryophyte_weight + lichen_weight)) 
+    * (bryophyte_weight / (bryophyte_weight + lichen_weight)),
     
-    lichen_g = (bryophyte_weight + lichen_weight) * (weight_sorted_excl.bag_g / (bryophyte_weight + lichen_weight)) * (lichen_weight / (bryophyte_weight + lichen_weight)),
+    lichen_g = (bryophyte_weight + lichen_weight) * (weight_sorted_excl.bag_g / (bryophyte_weight + lichen_weight)) 
+    * (lichen_weight / (bryophyte_weight + lichen_weight)),
     
-    upscale_dirt = dirt_weight / weight_sorted_excl.bag_g,
-    dirt_g = upscale_dirt * aboveground_weight_tot_g,
+    dirt_g = (dirt_weight / weight_sorted_excl.bag_g) * aboveground_weight_tot_g,
     
-    upscale_litter = litter_weight / weight_sorted_excl.bag_g,
-    litter_g = upscale_litter * aboveground_weight_tot_g,
+    litter_g = (litter_weight / weight_sorted_excl.bag_g) * aboveground_weight_tot_g,
     
-    upscale_poop = dry_poop / weight_sorted_excl.bag_g,
-    poop_g = upscale_poop * aboveground_weight_tot_g,
-    
-    upscale_unid = unidentified_weight / weight_sorted_excl.bag_g,
-    unid_g = upscale_unid * aboveground_weight_tot_g,
+    poop_g = (dry_poop / weight_sorted_excl.bag_g) * aboveground_weight_tot_g,
+
+    unid_g = (unidentified_weight / weight_sorted_excl.bag_g) * aboveground_weight_tot_g,
     
     weight_sorted_excl_bag_g = weight_sorted_excl.bag_g,          # rename sorted weight variable
     
