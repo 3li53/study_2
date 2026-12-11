@@ -122,6 +122,12 @@ aboveground_biomass <- aboveground_biomass %>%
     upscale_litter = litter_weight / weight_sorted_excl.bag_g,
     litter_g = upscale_litter * aboveground_weight_tot_g,
     
+    upscale_poop = dry_poop / weight_sorted_excl.bag_g,
+    poop_g = upscale_poop * aboveground_weight_tot_g,
+    
+    upscale_unid = unidentified_weight / weight_sorted_excl.bag_g,
+    unid_g = upscale_unid * aboveground_weight_tot_g,
+    
     weight_sorted_excl_bag_g = weight_sorted_excl.bag_g,          # rename sorted weight variable
     
   ) %>%
@@ -129,10 +135,50 @@ aboveground_biomass <- aboveground_biomass %>%
     pipe.nr, run, veg, cut, wet, treatment, beriget,    
     fresh_g, aboveground_weight_tot_g, weight_sorted_excl_bag_g, vascular_weight_g,
     equi_g, equ_weight, stem_g, stem_weight, leaf_g, leaves_weight, 
-    graminoid_weight, bryophyte_weight, bryophyte_g, lichen_g, lichen_weight,
+    graminoid_g, graminoid_weight, bryophyte_g, bryophyte_weight, lichen_g, lichen_weight,
     dirt_g, dirt_weight, litter_g, litter_weight, 
-    dry_poop, unidentified_weight
+    poop_g, dry_poop, unid_g, unidentified_weight
   )
+
+veg_biomass_summary <- aboveground_biomass %>%
+  pivot_longer(
+    cols = c(
+      equi_g, stem_g, leaf_g, graminoid_g,
+      bryophyte_g, lichen_g, dirt_g, litter_g
+    ),
+    names_to = "component",
+    values_to = "biomass"
+  ) %>%
+  group_by(veg, component) %>%
+  summarise(
+    mean = mean(biomass, na.rm = TRUE),
+    se   = sd(biomass, na.rm = TRUE) / sqrt(sum(!is.na(biomass))),
+    .groups = "drop"
+  )
+
+ggplot(veg_biomass_summary,
+       aes(x = component, y = mean, fill = veg)) +
+  geom_col(position = position_dodge()) +
+  geom_errorbar(
+    aes(ymin = mean - se,
+        ymax = mean + se),
+    position = position_dodge(0.9),
+    width = 0.2
+  ) +
+  scale_fill_grey() +
+  theme_bw()
+
+ggplot(veg_biomass_summary,
+       aes(x = veg, y = mean, fill = component)) +
+  geom_col(position = position_dodge()) +
+  geom_errorbar(
+    aes(ymin = mean - se,
+        ymax = mean + se),
+    position = position_dodge(0.9),
+    width = 0.2
+  ) +
+  scale_fill_grey() +
+  theme_bw()
 
 library(readr)
 write.csv(aboveground_biomass, "./data/raw/biomass/vegetation.csv")
