@@ -90,13 +90,13 @@ aboveground_biomass_raw <- read.csv(
   skip = 1                                           # skip extra header/description row
 )
 
-aboveground_biomass <- aboveground_biomass_raw %>%
+aboveground_biomass_raw <- aboveground_biomass_raw %>%
   filter(!is.na(run)) %>%                            # remove rows without run identifier
   mutate(
-    run       = as.character(run),                         # ensure run is treated as categorical
-    veg_type  = as.character(veg_type),               # ensure vegetation type is character
-    cut_treat = as.character(cut_treat),             # ensure cutting treatment is character
-    wet_treat = as.character(wet_treat),              # ensure moisture treatment is character
+    run = as.character(run),                         # ensure run is treated as categorical
+    veg = as.character(veg),               # ensure vegetation type is character
+    cut = as.character(cut),             # ensure cutting treatment is character
+    wet = as.character(wet),              # ensure moisture treatment is character
     
     grami_bag   = as.numeric(grami_bag),
     dirt_bag    = as.numeric(dirt_bag),
@@ -104,24 +104,21 @@ aboveground_biomass <- aboveground_biomass_raw %>%
     poop_bag    = as.numeric(poop_bag),
     dry_poop    = as.numeric(dry_poop),
     
-    pipe_nr = as.integer(pipe.nr)
+    pipe_nr = as.integer(pipe_nr)
   )
 
 # copy pipe_diameter col to vegetation biomass
 
-aboveground_biomass <- aboveground_biomass %>%
+aboveground_biomass_raw <- aboveground_biomass_raw %>%
   left_join(root_biomass %>% 
               select(pipe_nr, pipe_diameter), by = "pipe_nr")
-aboveground_biomass <- aboveground_biomass %>% 
+aboveground_biomass_raw <- aboveground_biomass_raw %>% 
   mutate(area_m2 = pi * (pipe_diameter / 200) ^2)
 
 # correct all weights
 
-aboveground_biomass <- aboveground_biomass %>%
+aboveground_biomass <- aboveground_biomass_raw %>%
   mutate(
-    veg = veg_type,                                  # create shorthand variable for vegetation type
-    cut = cut_treat,                                 # create shorthand variable for cutting treatment
-    wet = wet_treat,                                 # create shorthand variable for moisture treatment
     beriget = !(run == "1" | cut == "C"),            # logical flag for unlabelled (not run 1 or cut C)
     treatment = paste0(veg, cut, wet),               # combined treatment identifier
     
@@ -160,7 +157,7 @@ aboveground_biomass <- aboveground_biomass %>%
     
   ) %>%
   select(   # retain only wanted columns listed below
-    pipe.nr, run, veg, cut, wet, treatment, beriget,    
+    pipe_nr, run, veg, cut, wet, treatment, beriget,    
     fresh_g, aboveground_weight_tot_g, weight_sorted_excl_bag_g, vascular_weight_g,
     vascular_g_m2, equi_g_m2, stem_g_m2, leaf_g_m2, salix_g_m2,
     graminoid_g_m2, bryophyte_g_m2, lichen_g_m2,
