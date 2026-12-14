@@ -1,5 +1,7 @@
 #### ---- 00 preprocessing biomass script ----
 
+load_or_install(c("dplyr", "ggplot2", "tidyverse"))
+
 ### ---- roots ----
 
 root_biomass_raw <- read.csv(
@@ -49,7 +51,10 @@ root_biomass <- root_biomass_raw %>%
     top_fine      = top_fine_dry      - top_fine_bag,
     top_coarse    = top_coarse_dry    - top_coarse_bag,
     bottom_fine   = bottom_fine_dry   - bottom_fine_bag,
-    bottom_coarse = bottom_coarse_dry - bottom_coarse_bag
+    bottom_coarse = bottom_coarse_dry - bottom_coarse_bag,
+    
+    pipe_diameter = as.numeric(pipe_diameter),
+    pipe_nr       = as.integer(pipe_nr)
   ) %>% 
   select(-matches("fresh|dry|bag")) # drop fresh, dry and bag weights
 
@@ -77,14 +82,18 @@ aboveground_biomass <- aboveground_biomass_raw %>%
     dirt_weight = as.numeric(dirt_weight),
     poop_bag = as.numeric(poop_bag),
     dry_poop = as.numeric(dry_poop),
-    pipe_nr = pipe.nr
+    pipe_nr = as.integer(pipe.nr)
   )
 
 # copy pipe_diameter col to vegetation biomass
 
 aboveground_biomass <- aboveground_biomass %>%
-  left_join(biomass_roots_clean %>% select(pipe_nr, pipe_diameter), by = "pipe_nr")
+  left_join(root_biomass %>% 
+              select(pipe_nr, pipe_diameter), by = "pipe_nr")
+aboveground_biomass <- aboveground_biomass %>% 
+  mutate(area_m2 = pi * (pipe_diameter / 200) ^2)
 
+# correct all weights
 
 aboveground_biomass <- aboveground_biomass %>%
   mutate(
@@ -104,31 +113,31 @@ aboveground_biomass <- aboveground_biomass %>%
     unidentified_weight      = unidentified_weight      - unid_bag,
     
     vascular_weight_g = equ_weight + stem_weight + leaves_weight + rest_weight, # correct the weight of vascular
-    vascular_g = (vascular_weight_g / weight_sorted_excl.bag_g) * aboveground_weight_tot_g,
+    vascular_g_m2 = ((vascular_weight_g / weight_sorted_excl.bag_g) * aboveground_weight_tot_g) / area_m2,
     
-    equi_g = vascular_weight_g * (weight_sorted_excl.bag_g / vascular_weight_g) * (equ_weight / vascular_weight_g),
+    equi_g_m2 = (vascular_weight_g * (weight_sorted_excl.bag_g / vascular_weight_g) * (equ_weight / vascular_weight_g)) / area_m2,
     
-    stem_g = vascular_weight_g * (weight_sorted_excl.bag_g / vascular_weight_g) * (stem_weight / vascular_weight_g),
+    stem_g_m2 = (vascular_weight_g * (weight_sorted_excl.bag_g / vascular_weight_g) * (stem_weight / vascular_weight_g)) / area_m2,
     
-    leaf_g = vascular_weight_g * (weight_sorted_excl.bag_g / vascular_weight_g) * (leaves_weight / vascular_weight_g),
+    leaf_g_m2 = (vascular_weight_g * (weight_sorted_excl.bag_g / vascular_weight_g) * (leaves_weight / vascular_weight_g)) / area_m2,
     
-    graminoid_g = (graminoid_weight / weight_sorted_excl.bag_g) * aboveground_weight_tot_g,
+    salix_g_m2 = leaf_g_m2 + stem_g_m2,
     
-    bryophyte_g = (bryophyte_weight / weight_sorted_excl.bag_g) * aboveground_weight_tot_g,
+    graminoid_g_m2 = ((graminoid_weight / weight_sorted_excl.bag_g) * aboveground_weight_tot_g) / area_m2,
     
-    bryophyte_g = (bryophyte_weight + lichen_weight) * (weight_sorted_excl.bag_g / (bryophyte_weight + lichen_weight)) 
-    * (bryophyte_weight / (bryophyte_weight + lichen_weight)),
+    bryophyte_g_m2 = ((bryophyte_weight + lichen_weight) * (weight_sorted_excl.bag_g / (bryophyte_weight + lichen_weight)) 
+    * (bryophyte_weight / (bryophyte_weight + lichen_weight))) / area_m2,
     
-    lichen_g = (bryophyte_weight + lichen_weight) * (weight_sorted_excl.bag_g / (bryophyte_weight + lichen_weight)) 
-    * (lichen_weight / (bryophyte_weight + lichen_weight)),
+    lichen_g_m2 = ((bryophyte_weight + lichen_weight) * (weight_sorted_excl.bag_g / (bryophyte_weight + lichen_weight)) 
+    * (lichen_weight / (bryophyte_weight + lichen_weight))) / area_m2,
     
-    dirt_g = (dirt_weight / weight_sorted_excl.bag_g) * aboveground_weight_tot_g,
+    dirt_g_m2 = ((dirt_weight / weight_sorted_excl.bag_g) * aboveground_weight_tot_g) / area_m2,
     
-    litter_g = (litter_weight / weight_sorted_excl.bag_g) * aboveground_weight_tot_g,
+    litter_g_m2 = ((litter_weight / weight_sorted_excl.bag_g) * aboveground_weight_tot_g) / area_m2,
     
-    poop_g = (dry_poop / weight_sorted_excl.bag_g) * aboveground_weight_tot_g,
+    poop_g_m2 = ((dry_poop / weight_sorted_excl.bag_g) * aboveground_weight_tot_g) / area_m2,
 
-    unid_g = (unidentified_weight / weight_sorted_excl.bag_g) * aboveground_weight_tot_g,
+    unid_g_m2 = ((unidentified_weight / weight_sorted_excl.bag_g) * aboveground_weight_tot_g) / area_m2,
     
     weight_sorted_excl_bag_g = weight_sorted_excl.bag_g,          # rename sorted weight variable
     
@@ -136,17 +145,17 @@ aboveground_biomass <- aboveground_biomass %>%
   select(   # retain only wanted columns listed below
     pipe.nr, run, veg, cut, wet, treatment, beriget,    
     fresh_g, aboveground_weight_tot_g, weight_sorted_excl_bag_g, vascular_weight_g,
-    equi_g, equ_weight, stem_g, stem_weight, leaf_g, leaves_weight, 
-    graminoid_g, graminoid_weight, bryophyte_g, bryophyte_weight, lichen_g, lichen_weight,
-    dirt_g, dirt_weight, litter_g, litter_weight, 
-    poop_g, dry_poop, unid_g, unidentified_weight
+    vascular_g_m2, equi_g_m2, stem_g_m2, leaf_g_m2, salix_g_m2,
+    graminoid_g_m2, bryophyte_g_m2, lichen_g_m2,
+    dirt_g_m2, litter_g_m2, 
+    poop_g_m2, unid_g_m2
   )
 
 veg_biomass_summary <- aboveground_biomass %>%
   pivot_longer(
     cols = c(
-      equi_g, stem_g, leaf_g, graminoid_g,
-      bryophyte_g, lichen_g, dirt_g, litter_g
+      equi_g_m2, salix_g_m2, graminoid_g_m2,
+      bryophyte_g_m2, lichen_g_m2, dirt_g_m2, litter_g_m2, unid_g_m2
     ),
     names_to = "component",
     values_to = "biomass"
@@ -170,17 +179,6 @@ ggplot(veg_biomass_summary,
   scale_fill_grey() +
   theme_bw()
 
-ggplot(veg_biomass_summary,
-       aes(x = veg, y = mean, fill = component)) +
-  geom_col(position = position_dodge()) +
-  geom_errorbar(
-    aes(ymin = mean - se,
-        ymax = mean + se),
-    position = position_dodge(0.9),
-    width = 0.2
-  ) +
-  scale_fill_grey() +
-  theme_bw()
 
 library(readr)
 write.csv(aboveground_biomass, "./data/raw/biomass/vegetation.csv")
