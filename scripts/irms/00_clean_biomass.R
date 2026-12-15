@@ -1,6 +1,6 @@
 #### ---- 00 preprocessing biomass script ----
 
-load_or_install(c("dplyr", "ggplot2", "tidyverse"))
+load_or_install(c("dplyr", "ggplot2", "tidyverse", "lme4", "nlme"))
 
 ### ---- roots ----
 
@@ -15,20 +15,11 @@ root_biomass_raw <- root_biomass_raw %>%
 root_biomass_raw <- root_biomass_raw %>% 
   mutate(area_m2 = pi * (pipe_diameter / 200) ^2)
 
+area_top <- (pi * (0.057 / 2)^2)
+area_mid <- (pi * (0.039 / 2)^2)
+
 root_biomass <- root_biomass_raw %>%
   mutate(
-    mid_coarse_bag     = as.numeric(mid_coarse_bag     ),
-    mid_coarse_fresh   = as.numeric(mid_coarse_fresh   ),
-    mid_coarse_dry     = as.numeric(mid_coarse_dry     ),
-    top_coarse_bag     = as.numeric(top_coarse_bag     ),
-    top_coarse_fresh   = as.numeric(top_coarse_fresh   ),
-    top_coarse_dry     = as.numeric(top_coarse_dry     ),
-    bottom_coarse_bag  = as.numeric(bottom_coarse_bag  ),
-    bottom_coarse_fresh= as.numeric(bottom_coarse_fresh),
-    bottom_coarse_dry  = as.numeric(bottom_coarse_dry  ),
-    
-    area_top = pi * (0.057 / 2)^2,
-    area_mid = pi * (0.039 / 2)^2,
     
     mid_fine_g_m2      = (mid_fine_dry      - mid_fine_bag)      / area_mid,
     mid_coarse_g_m2    = (mid_coarse_dry    - mid_coarse_bag)    / area_mid,
@@ -81,6 +72,58 @@ ggplot(root_biomass_summary,
 
 write.csv(root_biomass, "./data/raw/biomass/roots.csv")  # save cleaned dataset
 
+# stats
+
+root_biomass_long <- root_biomass %>%
+  pivot_longer(
+    cols = matches("^(top|mid|bottom)_(fine|coarse)_g_m2$"),
+    names_to = c("depth", "diameter"),
+    names_pattern = "(top|mid|bottom)_(fine|coarse)_g_m2",
+    values_to = "root_biomass_g_m2"
+  )
+
+lm_root <- lmer(root_biomass_g_m2 ~ veg * wet + depth * diameter +
+                (1 | run:ID), data = root_biomass_long)
+summary(lm_root)
+
+plot(lm_root) # x = predicted root biomass g/m2. y = residuals (diff between predicted and observed values.)
+qqnorm(resid(lm_root))
+qqline(resid(lm_root))
+
+lm_root_log <- lmer(log1p(root_biomass_g_m2) ~ veg * wet + depth * diameter +
+                      (1 | run:ID), data = root_biomass_long)
+plot(lm_root_log)
+qqnorm(resid(lm_root_log))
+qqline(resid(lm_root_log))
+
+sum(root_biomass_long$root_biomass_g_m2 == 0, na.rm = TRUE)
+summary(root_biomass_long$root_biomass_g_m2)
+
+root_biomass_long %>% # investigate where the zeroes are
+  group_by(depth, diameter) %>%
+  summarise(
+    n = n(),
+    zeros = sum(root_biomass_g_m2 == 0, na.rm = TRUE),
+    mean = mean(root_biomass_g_m2, na.rm = TRUE),
+    median = median(root_biomass_g_m2, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+root_biomass_long %>% # check if residual variability differs between the six depth-diameter combinations
+  mutate(residual = resid(lm_root_log)) %>%
+  group_by(depth, diameter) %>%
+  summarise(
+    sd_residual = sd(residual),
+    .groups = "drop"
+  )
+
+lme_root <- lme( # account for different residual variances between the six depth-diameter combinations
+  fixed = log1p(root_biomass_g_m2) ~ veg * wet + depth * diameter,
+  random = ~ 1 | run/ID,
+  weights = varIdent(form = ~ 1 | depth * diameter),
+  data = root_biomass_long
+  )
+summary(lme_root)
 
 ### ---- vegetation ----
 
@@ -192,6 +235,17 @@ ggplot(veg_biomass_summary,
   ) +
   scale_fill_grey() +
   theme_bw()
+
+# stats
+
+veg_biomass_long <- aboveground_biomass %>%
+  pivot_longer(
+    cols = matches("^(vascular|lichen|bryophyte|dirt|equi|graminoid|litter|salix|stem|leaf|unid|poop)_g_m2$"),
+    names_to = c("component"),
+    names_pattern = "(vascular|lichen|bryophyte|dirt|equi|graminoid|litter|salix|stem|leaf|unid|poop)_g_m2",
+    values_to = "veg_biomass_g_m2"
+  )
+
 
 
 library(readr)
